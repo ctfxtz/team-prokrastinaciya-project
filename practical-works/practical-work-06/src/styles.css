@@ -22,6 +22,7 @@ h1:focus, h2:focus { outline: none; }
 h1, h2, h3, p { margin: 0; }
 
 .wrap { width: min(calc(100% - 64px), 1216px); margin-inline: auto; }
+main { padding-block-end: 32px; }
 .header { border-bottom: 1px solid var(--line); }
 .header-inner {
   display: flex;
@@ -293,7 +294,6 @@ legend { padding: 0; font-weight: 750; }
   line-height: 1.5;
 }
 .empty .button { margin-top: 12px; }
-.footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; margin-top: 52px; padding: 20px 0 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
 
 dialog {
   width: min(480px, calc(100% - 32px));
