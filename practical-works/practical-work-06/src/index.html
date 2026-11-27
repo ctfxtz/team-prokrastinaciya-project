@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151015">
+  <title>Кино по настроению</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="catalog.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a href="#home" class="brand">
+        <span class="brand-icon" aria-hidden="true"></span>
+        <span class="brand-name">Кино <span>по настроению</span></span>
+      </a>
+      <nav aria-label="Разделы">
+        <a href="#home" data-route="home" aria-current="page">Подбор</a>
+        <a href="#catalog" data-route="catalog">Каталог</a>
+        <a href="#favorites" data-route="favorites">Избранное <span id="favorite-count" class="count" hidden></span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="home" class="view">
+      <section class="hero" aria-labelledby="home-title">
+        <div class="hero-copy">
+          <h1 id="home-title" tabindex="-1">Что посмотрим<br> <em>сегодня?</em></h1>
+          <p>Расскажите, как прошёл день и чего хочется от фильма. Мы подберём несколько вариантов на вечер.</p>
+          <a class="button primary" href="#quiz">Подобрать фильм</a>
+        </div>
+      </section>
+
+      <section class="collection" aria-labelledby="featured-title">
+        <div class="collection-heading">
+          <div class="section-heading">
+            <h2 id="featured-title">На вечер</h2>
+          </div>
+          <a class="button secondary" href="#catalog">Весь каталог</a>
+        </div>
+        <div id="featured-grid" class="film-grid"></div>
+      </section>
+    </div>
+
+    <div class="view" id="quiz" data-tab="home" hidden>
+      <section class="quiz-panel" aria-labelledby="quiz-title">
+        <a class="quiz-back" href="#home">На старт</a>
+        <div class="section-heading">
+          <h1 id="quiz-title" tabindex="-1">Ваш вечер</h1>
+          <p>Два обязательных вопроса. Жанры и темп можно уточнить по желанию.</p>
+        </div>
+        <form id="preferences">
+          <div class="quiz-grid" id="quiz-questions"></div>
+          <div class="form-actions">
+            <button class="button primary" type="submit">Получить рекомендации</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="picks" class="collection" aria-labelledby="picks-title" hidden>
+        <div class="collection-heading">
+          <div class="section-heading">
+            <h2 id="picks-title" tabindex="-1">Ваша подборка</h2>
+            <p id="picks-summary"></p>
+          </div>
+          <a class="button secondary" href="#catalog">Весь каталог</a>
+        </div>
+        <p id="picks-note" class="notice" hidden></p>
+        <div id="picks-grid" class="film-grid"></div>
+      </section>
+    </div>
+
+    <section id="catalog" class="view collection" aria-labelledby="catalog-title" hidden>
+      <div class="section-heading">
+        <h1 id="catalog-title" tabindex="-1">Каталог</h1>
+        <p>Найдите фильм по названию, жанру или темпу.</p>
+      </div>
+      <form id="filters" class="filters" role="search">
+        <label>Название
+          <input type="search" name="query" placeholder="Например, «Марсианин»" autocomplete="off">
+        </label>
+        <label>Жанр
+          <select name="genre" id="genre-filter"><option value="">Все жанры</option></select>
+        </label>
+        <label>Темп
+          <select name="pace" id="pace-filter"><option value="">Любой темп</option></select>
+        </label>
+        <label>Порядок
+          <select name="sort">
+            <option value="default">По умолчанию</option>
+            <option value="title">По названию</option>
+          </select>
+        </label>
+        <button class="button secondary" type="reset">Сбросить</button>
+      </form>
+      <p id="catalog-count" class="result-count" role="status" tabindex="-1"></p>
+      <div id="catalog-grid" class="film-grid"></div>
+      <p id="catalog-empty" class="notice" hidden>Подходящих фильмов нет. Попробуйте изменить поиск или фильтры.</p>
+      <div id="catalog-pagination" class="pagination" role="group" aria-label="Страницы каталога" hidden>
+        <button class="button secondary" id="catalog-prev" type="button">Назад</button>
+        <span id="catalog-page"></span>
+        <button class="button secondary" id="catalog-next" type="button">Далее</button>
+      </div>
+    </section>
+
+    <section id="favorites" class="view collection" aria-labelledby="favorites-title" hidden>
+      <div class="section-heading">
+        <h1 id="favorites-title" tabindex="-1">Избранное</h1>
+        <p>Фильмы, которые вы сохранили на потом.</p>
+      </div>
+      <div id="favorites-empty" class="empty" hidden>
+        <p>Здесь пока пусто. Нажмите на закладку у понравившегося фильма, чтобы сохранить его.</p>
+        <a class="button secondary" href="#catalog">Открыть каталог</a>
+      </div>
+      <div id="favorites-grid" class="film-grid"></div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Кино по настроению</p>
+    <p>Учебный проект команды «Прокрастинация»</p>
+  </footer>
+
+  <dialog id="film-dialog" aria-labelledby="detail-title">
+    <form method="dialog"><button type="submit" class="close" aria-label="Закрыть" autofocus>×</button></form>
+    <p id="detail-meta" class="film-meta"></p>
+    <h2 id="detail-title"></h2>
+    <p id="detail-description" class="detail-description"></p>
+    <p id="detail-effects" class="detail-effects"></p>
+    <button type="button" id="detail-save" class="button secondary"></button>
+  </dialog>
+
+  <template id="film-template">
+    <article class="film">
+      <div class="film-art">
+        <button type="button" class="bookmark" aria-pressed="false"><span aria-hidden="true"></span></button>
+      </div>
+      <div class="film-content">
+        <p class="film-meta"></p>
+        <h3><button type="button" class="film-title"></button></h3>
+        <p class="film-reason"></p>
+        <p class="film-match" hidden></p>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
