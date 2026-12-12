@@ -7,7 +7,7 @@ const genres = {
   mystery: "Детектив"
 };
 const moods = {
-  tired: "Усталое",
+  tired: "Уставшее",
   calm: "Спокойное",
   energetic: "Бодрое",
   anxious: "Тревожное"
@@ -24,9 +24,6 @@ const paces = {
   moderate: "Умеренный",
   fast: "Динамичный"
 };
-const durations = { "90": "До 90 минут", "120": "До 2 часов", "": "Неважно" };
-const companies = { solo: "Один", friends: "С друзьями", family: "С семьёй", "": "Неважно" };
-const refinements = document.querySelector("#refinements");
 
 const preferences = document.querySelector("#preferences");
 const picksGrid = document.querySelector("#picks-grid");
@@ -49,8 +46,6 @@ const saved = readFavorites();
 let activeFilm;
 let detailTrigger;
 let catalogPage = 1;
-let hasRecommendations = false;
-let previousView = "home";
 
 function readFavorites() {
   try {
@@ -103,14 +98,12 @@ function openDetails(film, trigger) {
   document.querySelector("#detail-description").textContent = film.description;
   document.querySelector("#detail-effects").textContent =
     `Подойдёт, если хочется ${film.effects.map(effect => effects[effect].toLowerCase()).join(" или ")}.`;
-  document.querySelector("#detail-company").textContent =
-    `Для просмотра: ${film.companies.map(company => ({solo: "одному", friends: "с друзьями", family: "с семьёй"})[company]).join(", ")}.`;
   updateDetailSave();
   dialog.showModal();
 }
 
 function metadata(film) {
-  return `${film.genres.map(genre => genres[genre]).join(", ")} · ${formatDuration(film.duration)}`;
+  return `${film.genres.map(genre => genres[genre]).join(", ")} · ${paces[film.pace]} темп`;
 }
 
 function makeCard({ film, matches }) {
@@ -128,7 +121,6 @@ function makeCard({ film, matches }) {
   updateBookmark(bookmark, film);
   bookmark.addEventListener("click", () => toggleFavorite(film));
   if (matches) {
-    card.querySelector(".match-heading").hidden = false;
     const label = card.querySelector(".film-match");
     label.hidden = false;
     label.textContent = matches;
@@ -148,11 +140,10 @@ function renderFavorites() {
   renderFilms(favoritesGrid, [...saved].map(id => filmById.get(id)));
 }
 
-function choiceGroup({ label, name, choices, type = "radio", required = false, initial, help }) {
+function choiceGroup({ label, name, choices, type = "radio", required = false, initial }) {
   const fieldset = document.createElement("fieldset");
-  fieldset.id = `question-${name}`;
   const legend = document.createElement("legend");
-  legend.textContent = `${label}${required ? " *" : ""}`;
+  legend.textContent = label;
   const list = document.createElement("div");
   list.className = "choices";
   for (const [value, text] of Object.entries(choices)) {
@@ -163,28 +154,11 @@ function choiceGroup({ label, name, choices, type = "radio", required = false, i
     input.name = name;
     input.value = value;
     input.required = required;
-    if (required) input.setAttribute("aria-describedby", `error-${name}`);
     input.checked = value === initial;
     option.append(input, text);
     list.append(option);
   }
-  fieldset.append(legend);
-  if (help) {
-    const hint = document.createElement("p");
-    hint.className = "question-help";
-    hint.textContent = help;
-    fieldset.append(hint);
-  }
-  fieldset.append(list);
-  if (required) {
-    const error = document.createElement("p");
-    error.id = `error-${name}`;
-    error.className = "field-error";
-    error.setAttribute("role", "alert");
-    error.textContent = "Выберите один вариант";
-    error.hidden = true;
-    fieldset.append(error);
-  }
+  fieldset.append(legend, list);
   return fieldset;
 }
 
@@ -237,71 +211,60 @@ function changeCatalogPage(offset) {
   moveToHeading(catalogCount);
 }
 
-function readRequest() {
-  const data = new FormData(preferences);
-  return { mood: data.get("mood"), effect: data.get("effect"), selectedGenres: data.getAll("genre"),
-    maxDuration: Number(data.get("duration")), company: data.get("company") };
-}
-
-function updateRefinements() {
-  const { maxDuration, company } = readRequest();
-  const labels = [];
-  if (maxDuration) labels.push(durations[maxDuration]);
-  if (company) labels.push(companies[company]);
-  document.querySelector("#refinement-count").textContent = labels.length ? ` · ${labels.length}` : "";
-  document.querySelector("#refinement-summary").textContent = labels.length
-    ? labels.join(" · ") : "Время и компания · необязательно";
-}
-
-function validateQuestion(name) {
-  const fieldset = document.querySelector(`#question-${name}`);
-  const valid = Boolean(new FormData(preferences).get(name));
-  fieldset.classList.toggle("has-error", !valid);
-  document.querySelector(`#error-${name}`).hidden = valid;
-  for (const input of fieldset.querySelectorAll("input")) {
-    if (valid) input.removeAttribute("aria-invalid");
-    else input.setAttribute("aria-invalid", "true");
+function rankFilm(film, { mood, effect, selectedGenres, pace }) {
+  const matches = [];
+  let score = 0;
+  if (film.effects.includes(effect)) {
+    score += 4;
+    matches.push(`поможет ${effects[effect].toLowerCase()}`);
   }
-  return valid;
-}
-
-function explainMatch(result, request) {
-  const { film, effectMatch, moodMatch, genreMatches } = result;
-  const parts = [];
-  if (effectMatch) parts.push(`Для вашего пожелания «${effects[request.effect].toLowerCase()}»`);
-  if (moodMatch) parts.push(`подходит под ${moods[request.mood].toLowerCase()} настроение`);
-  if (genreMatches.length) parts.push(`жанр: ${genreMatches.map(genre => genres[genre].toLowerCase()).join(", ")}`);
-  if (request.maxDuration) parts.push(`${formatDuration(film.duration)} — укладывается в ${request.maxDuration} минут`);
-  if (request.company) parts.push({ solo: "для просмотра одному", friends: "для вечера с друзьями", family: "для просмотра с семьёй" }[request.company]);
-  return parts.length ? `${parts.join(" · ")}.` : "Дополнительный вариант из каталога: точного совпадения с настроением и эффектом нет.";
+  if (film.moods.includes(mood)) {
+    score += 2;
+    matches.push("подходит к настроению");
+  }
+  const genreMatches = selectedGenres.filter(genre => film.genres.includes(genre));
+  if (genreMatches.length) {
+    score += genreMatches.length;
+    matches.push(genreMatches.map(genre => genres[genre].toLowerCase()).join(", "));
+  }
+  if (pace) matches.push(`${paces[pace].toLowerCase()} темп`);
+  return {
+    film,
+    score,
+    matches: matches.length ? `Почему в подборке: ${matches.join(" · ")}.` : "Дополнительный вариант из каталога."
+  };
 }
 
 function showPicks(event) {
   event.preventDefault();
-  const invalid = ["mood", "effect"].filter(name => !validateQuestion(name));
-  if (invalid.length) {
-    document.querySelector(`#question-${invalid[0]} input`).focus();
-    return;
-  }
-  const request = readRequest();
-  const results = selectRecommendations(catalog, request);
-  const summary = [moods[request.mood], effects[request.effect], ...request.selectedGenres.map(genre => genres[genre])];
-  if (request.maxDuration) summary.push(durations[request.maxDuration]);
-  if (request.company) summary.push(companies[request.company]);
-  document.querySelector("#picks-summary").replaceChildren(...summary.map(text => {
-    const tag = document.createElement("span");
-    tag.className = "answer-tag";
-    tag.textContent = text;
-    return tag;
-  }));
+  const data = new FormData(preferences);
+  const mood = data.get("mood");
+  const effect = data.get("effect");
+  const pace = data.get("pace");
+  const selectedGenres = data.getAll("genre");
+  const results = catalog
+    .filter(film => (!pace || film.pace === pace) &&
+      (!selectedGenres.length || selectedGenres.some(genre => film.genres.includes(genre))))
+    .map(film => rankFilm(film, { mood, effect, pace, selectedGenres }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4);
+
+  const summary = [moods[mood], effects[effect], ...selectedGenres.map(genre => genres[genre])];
+  if (pace) summary.push(`${paces[pace]} темп`);
+  document.querySelector("#picks-summary").textContent = summary.join(" · ");
+  const heading = document.querySelector("#picks-title");
   const note = document.querySelector("#picks-note");
-  note.hidden = !results.length || results.every(result => result.effectMatch && result.moodMatch);
-  note.textContent = "Некоторые фильмы совпали с частью пожеланий. В карточках указано, что именно подошло. Ограничения по времени, компании и жанрам соблюдены.";
-  document.querySelector("#picks-empty").hidden = results.length > 0;
-  document.querySelector("#picks-actions").hidden = results.length === 0;
-  picksGrid.replaceChildren(...results.map(result => makeCard({ film: result.film, matches: explainMatch(result, request) })));
-  hasRecommendations = true;
-  location.hash = "picks";
+  const effectCount = results.filter(({ film }) => film.effects.includes(effect)).length;
+  note.hidden = results.length > 0 && effectCount === results.length;
+  note.textContent = results.length
+    ? "Часть вариантов подобрана по остальным ответам. Совпадения указаны в карточках."
+    : "Для такой комбинации жанра и темпа пока нет фильмов. Попробуйте изменить один из параметров.";
+  if (results.length && effectCount === 0) {
+    note.textContent = "В этих фильмах нет выбранного эффекта. Подборка учитывает остальные ответы.";
+  }
+  picksGrid.replaceChildren(...results.map(makeCard));
+  document.querySelector("#picks").hidden = false;
+  moveToHeading(heading);
 }
 
 function moveToHeading(heading) {
@@ -311,16 +274,7 @@ function moveToHeading(heading) {
 
 function route(focus) {
   const views = [...document.querySelectorAll(".view")];
-  let selected = views.find(view => `#${view.id}` === location.hash) || views[0];
-  if (selected.id === "picks" && !hasRecommendations) {
-    selected = document.querySelector("#quiz");
-    history.replaceState(history.state, "", "#quiz");
-  }
-  if (selected.id === "quiz" && previousView === "picks") {
-    const request = readRequest();
-    refinements.open = Boolean(request.maxDuration || request.company);
-  }
-  previousView = selected.id;
+  const selected = views.find(view => `#${view.id}` === location.hash) || views[0];
   for (const view of views) view.hidden = view !== selected;
   for (const link of document.querySelectorAll("[data-route]")) {
     if (link.dataset.route === (selected.dataset.tab || selected.id)) {
@@ -337,16 +291,13 @@ function route(focus) {
 
 document.querySelector("#quiz-questions").append(
   choiceGroup({ label: "Какое у вас настроение?", name: "mood", choices: moods, required: true }),
-  choiceGroup({ label: "Чего хочется от фильма?", name: "effect", choices: Object.fromEntries(Object.entries(effects).filter(([key]) => key !== "inspire")), required: true }),
-  choiceGroup({ label: "Какие жанры вам нравятся?", name: "genre", choices: genres, type: "checkbox", help: "Можно выбрать несколько или пропустить" })
-);
-document.querySelector("#extra-questions").append(
-  choiceGroup({ label: "Сколько времени есть на фильм?", name: "duration", choices: durations, initial: "", help: "При ограничении времени показываем фильмы с известной длительностью" }),
-  choiceGroup({ label: "С кем будете смотреть?", name: "company", choices: companies, initial: "" })
+  choiceGroup({ label: "Чего хочется от фильма?", name: "effect", choices: effects, required: true }),
+  choiceGroup({ label: "Жанры", name: "genre", choices: genres, type: "checkbox" }),
+  choiceGroup({ label: "Темп", name: "pace", choices: { "": "Любой", ...paces }, initial: "" })
 );
 fillSelect(document.querySelector("#genre-filter"), genres);
 fillSelect(document.querySelector("#pace-filter"), paces);
-updateRefinements();
+renderFilms(document.querySelector("#featured-grid"), ["paddington", "walle", "mitty", "groundhog"].map(id => filmById.get(id)));
 renderCatalog();
 renderFavorites();
 // A new load starts at the landing page. Hashes track navigation in this session.
@@ -359,10 +310,6 @@ route(false);
 
 window.addEventListener("hashchange", () => route(true));
 preferences.addEventListener("submit", showPicks);
-preferences.addEventListener("change", event => {
-  if (["mood", "effect"].includes(event.target.name)) validateQuestion(event.target.name);
-  updateRefinements();
-});
 filters.addEventListener("input", resetCatalogPage);
 filters.addEventListener("submit", event => event.preventDefault());
 filters.addEventListener("reset", () => setTimeout(resetCatalogPage));

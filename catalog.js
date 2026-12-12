@@ -1,14 +1,5 @@
 const catalog = [
   {
-    id: "terminator",
-    title: "Терминатор",
-    genres: ["scifi"],
-    moods: ["anxious"],
-    effects: ["relax"],
-    pace: "fast",
-    description: "Приключение человекоподобного робота между временами",
-  },
-  {
     id: "paddington",
     title: "Приключения Паддингтона 2",
     genres: ["comedy"],

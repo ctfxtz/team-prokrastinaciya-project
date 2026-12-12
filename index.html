@@ -3,12 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#191c2d">
+  <meta name="theme-color" content="#151015">
   <title>Кино по настроению</title>
   <link rel="stylesheet" href="styles.css">
   <script src="catalog.js" defer></script>
-  <script src="film-details.js" defer></script>
-  <script src="recommendations.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -30,63 +28,50 @@
     <div id="home" class="view">
       <section class="hero" aria-labelledby="home-title">
         <div class="hero-copy">
-          <span class="eyebrow">Ваш вечер начинается здесь</span>
-          <h1 id="home-title" tabindex="-1">Фильм под ваше<br> <em>настроение</em></h1>
-          <p>Расскажите, как вы себя чувствуете и чего ждёте от просмотра. Найдём кино для вашего вечера.</p>
-          <a class="button primary" href="#quiz">Подобрать фильм <span aria-hidden="true">→</span></a>
-          <p class="hero-hint">Два обязательных вопроса. Время и компанию можно уточнить по желанию.</p>
+          <h1 id="home-title" tabindex="-1">Что посмотрим<br> <em>сегодня?</em></h1>
+          <p>Расскажите, как прошёл день и чего хочется от фильма. Мы подберём несколько вариантов на вечер.</p>
+          <a class="button primary" href="#quiz">Подобрать фильм</a>
         </div>
       </section>
 
-      <section class="how-it-works" aria-label="Как подобрать фильм">
-        <div><span>01</span><h2>Расскажите о настроении</h2><p>Как вы себя чувствуете и чего хочется от фильма?</p></div>
-        <div><span>02</span><h2>Уточните ваш вечер</h2><p>Жанры, свободное время и компания — по желанию.</p></div>
-        <div><span>03</span><h2>Выберите свою историю</h2><p>Посмотрите подборку и узнайте, почему фильм вам подходит.</p></div>
+      <section class="collection" aria-labelledby="featured-title">
+        <div class="collection-heading">
+          <div class="section-heading">
+            <h2 id="featured-title">На вечер</h2>
+          </div>
+          <a class="button secondary" href="#catalog">Весь каталог</a>
+        </div>
+        <div id="featured-grid" class="film-grid"></div>
       </section>
     </div>
 
     <div class="view" id="quiz" data-tab="home" hidden>
       <section class="quiz-panel" aria-labelledby="quiz-title">
-        <a class="quiz-back" href="#home">← Назад</a>
+        <a class="quiz-back" href="#home">На старт</a>
         <div class="section-heading">
-          <span class="eyebrow">01 / Расскажите о вашем вечере</span>
-          <h1 id="quiz-title" tabindex="-1">Подбор фильма</h1>
-          <p>* Обязательные вопросы. Остальные можно пропустить.</p>
+          <h1 id="quiz-title" tabindex="-1">Ваш вечер</h1>
+          <p>Два обязательных вопроса. Жанры и темп можно уточнить по желанию.</p>
         </div>
-        <form id="preferences" novalidate>
+        <form id="preferences">
           <div class="quiz-grid" id="quiz-questions"></div>
-          <details id="refinements" class="refinements">
-            <summary><span><strong>Уточнить подбор<span id="refinement-count"></span></strong><small id="refinement-summary">Время и компания · необязательно</small></span><span class="chevron" aria-hidden="true">⌄</span></summary>
-            <div class="quiz-grid" id="extra-questions"></div>
-          </details>
           <div class="form-actions">
-            <button class="button primary" type="submit">Получить рекомендации <span aria-hidden="true">→</span></button>
+            <button class="button primary" type="submit">Получить рекомендации</button>
           </div>
         </form>
       </section>
 
-    </div>
-
-      <section id="picks" class="view collection" data-tab="home" aria-labelledby="picks-title" hidden>
+      <section id="picks" class="collection" aria-labelledby="picks-title" hidden>
         <div class="collection-heading">
           <div class="section-heading">
-            <span class="eyebrow">02 / Ваша подборка</span>
-            <h1 id="picks-title" tabindex="-1">Рекомендации</h1>
-            <p>По вашим ответам</p>
+            <h2 id="picks-title" tabindex="-1">Ваша подборка</h2>
+            <p id="picks-summary"></p>
           </div>
-          <a class="button secondary edit-answers" href="#quiz">← Изменить ответы</a>
+          <a class="button secondary" href="#catalog">Весь каталог</a>
         </div>
-        <div id="picks-summary" class="answer-tags" aria-label="Параметры подбора"></div>
         <p id="picks-note" class="notice" hidden></p>
-        <div id="picks-empty" class="empty picks-empty" hidden>
-          <span class="empty-symbol" aria-hidden="true">?</span>
-          <h2>Подходящих фильмов пока нет</h2>
-          <p>Попробуйте увеличить время просмотра или убрать ограничение по жанру. Ваши ответы сохранятся.</p>
-          <a class="button primary edit-answers" href="#quiz">Изменить ответы</a>
-        </div>
         <div id="picks-grid" class="film-grid"></div>
-        <div class="results-actions" id="picks-actions"><a class="button secondary edit-answers" href="#quiz">Изменить ответы</a><a href="#catalog">Посмотреть весь каталог →</a></div>
       </section>
+    </div>
 
     <section id="catalog" class="view collection" aria-labelledby="catalog-title" hidden>
       <div class="section-heading">
@@ -140,7 +125,6 @@
     <h2 id="detail-title"></h2>
     <p id="detail-description" class="detail-description"></p>
     <p id="detail-effects" class="detail-effects"></p>
-    <p id="detail-company" class="detail-description"></p>
     <button type="button" id="detail-save" class="button secondary"></button>
   </dialog>
 
@@ -153,7 +137,6 @@
         <p class="film-meta"></p>
         <h3><button type="button" class="film-title"></button></h3>
         <p class="film-reason"></p>
-        <p class="match-heading" hidden>Почему подходит</p>
         <p class="film-match" hidden></p>
       </div>
     </article>
