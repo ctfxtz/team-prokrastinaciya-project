@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191c2d">
+  <title>Кино по настроению</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="catalog.js" defer></script>
+  <script src="catalog-en.js" defer></script>
+  <script src="film-details.js" defer></script>
+  <script src="recommendations.js" defer></script>
+  <script src="translations.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a href="#home" class="brand">
+        <span class="brand-icon" aria-hidden="true"></span>
+        <span class="brand-name"><b data-en="Movies">Кино</b> <span data-en="by Mood">по настроению</span></span>
+      </a>
+      <nav class="header-nav" aria-label="Разделы" data-en-aria-label="Main navigation">
+        <a href="#home" data-route="home" aria-current="page" data-en="Find a movie">Подбор</a>
+        <a href="#catalog" data-route="catalog" data-en="Catalog">Каталог</a>
+        <a href="#favorites" data-route="favorites"><span data-en="Favorites">Избранное</span> <span id="favorite-count" class="count" hidden></span></a>
+      </nav>
+      <div class="header-actions">
+        <button id="open-account" class="button secondary account-entry" type="button" aria-haspopup="dialog" aria-controls="account-dialog" aria-label="Войти или зарегистрироваться" data-en-aria-label="Sign in or sign up">
+          <span data-en="Sign in">Войти</span><span class="account-entry-extra" data-en="/ Sign up">/ Регистрация</span>
+        </button>
+        <button id="language" type="button" aria-label="Переключить на английский">
+          <span class="language-flag flag-ru" aria-hidden="true"></span>
+          <span class="language-flag flag-en" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="home" class="view">
+      <section class="hero" aria-labelledby="home-title">
+        <div class="hero-copy">
+          <h1 id="home-title" tabindex="-1"><span data-en="A movie for">Фильм под ваше</span><br> <em data-en="your mood">настроение</em></h1>
+          <p data-en="Tell us how you feel and what you want to get out of the movie. We’ll find something for your evening.">Расскажите, как вы себя чувствуете и чего ждёте от просмотра. Найдём кино для вашего вечера.</p>
+          <a class="button primary" href="#quiz"><span data-en="Find a movie">Подобрать фильм</span> <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+
+      <section class="how-it-works" aria-label="Как подобрать фильм" data-en-aria-label="How to find a movie">
+        <div>
+          <h2 data-en="Answer two questions">Ответьте на два вопроса</h2>
+          <p data-en="Choose your mood and what you want from the movie.">Выберите настроение и то, чего хочется от фильма.</p>
+        </div>
+        <div>
+          <h2 data-en="Refine your picks">Уточните подбор</h2>
+          <p data-en="Genre, runtime, and who’s watching are optional.">Жанры, свободное время и компания — по желанию.</p>
+        </div>
+        <div>
+          <h2 data-en="Compare your picks">Сравните фильмы</h2>
+          <p data-en="Each recommendation explains what fits your answers.">У каждой рекомендации есть объяснение, почему она вам подходит.</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="view" id="quiz" data-tab="home" hidden>
+      <section class="quiz-panel" aria-labelledby="quiz-title">
+        <a class="quiz-back" href="#home" data-en="← Back">← Назад</a>
+        <div class="section-heading">
+          <h1 id="quiz-title" tabindex="-1" data-en="Find a movie">Подбор фильма</h1>
+          <p data-en="* Required questions. You can skip the others.">* Обязательные вопросы. Остальные можно пропустить.</p>
+        </div>
+        <form id="preferences" novalidate>
+          <div class="quiz-grid" id="quiz-questions"></div>
+          <details id="refinements" class="refinements">
+            <summary><span><strong><span data-en="Refine your picks">Уточнить подбор</span><span id="refinement-count"></span></strong><small id="refinement-summary"></small></span><span class="chevron" aria-hidden="true">⌄</span></summary>
+            <div class="quiz-grid" id="extra-questions"></div>
+          </details>
+          <div class="form-actions">
+            <button class="button primary" type="submit"><span data-en="See recommendations">Получить рекомендации</span> <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+      </section>
+
+    </div>
+
+      <section id="picks" class="view collection" data-tab="home" aria-labelledby="picks-title" hidden>
+        <div class="collection-heading">
+          <div class="section-heading">
+            <h1 id="picks-title" tabindex="-1" data-en="Recommendations">Рекомендации</h1>
+          </div>
+          <a class="button secondary edit-answers" href="#quiz" data-en="← Edit answers">← Изменить ответы</a>
+        </div>
+        <div id="picks-summary" class="answer-tags" aria-label="Параметры подбора" data-en-aria-label="Your preferences"></div>
+        <p id="picks-note" class="notice" hidden></p>
+        <div id="picks-empty" class="empty picks-empty" hidden>
+          <span class="empty-symbol" aria-hidden="true">?</span>
+          <h2 data-en="No movies match your preferences">Подходящих фильмов пока нет</h2>
+          <p data-en="Try allowing more time or clearing the genre selection. Your answers will be saved.">Попробуйте увеличить время просмотра или убрать ограничение по жанру. Ваши ответы сохранятся.</p>
+          <a class="button primary edit-answers" href="#quiz" data-en="Edit answers">Изменить ответы</a>
+        </div>
+        <div id="picks-grid" class="film-grid"></div>
+        <div class="results-actions" id="picks-actions"><a href="#catalog" data-en="Browse the full catalog →">Посмотреть весь каталог →</a></div>
+      </section>
+
+    <section id="catalog" class="view collection" aria-labelledby="catalog-title" hidden>
+      <div class="section-heading">
+        <h1 id="catalog-title" tabindex="-1" data-en="Catalog">Каталог</h1>
+      </div>
+      <form id="filters" class="filters" role="search">
+        <div class="filter-fields">
+          <label><span data-en="Title">Название</span>
+            <input type="search" name="query" placeholder="Например, «Марсианин»" data-en-placeholder="For example, The Martian" autocomplete="off">
+          </label>
+          <label><span data-en="Genre">Жанр</span>
+            <select name="genre" id="genre-filter"><option value="" data-en="All genres">Все жанры</option></select>
+          </label>
+          <label><span data-en="Runtime">Длительность</span>
+            <select name="runtime" id="runtime-filter"><option value="" data-en="Any runtime">Любая</option></select>
+          </label>
+          <label><span data-en="Pace">Темп</span>
+            <select name="pace" id="pace-filter"><option value="" data-en="Any pace">Любой темп</option></select>
+          </label>
+          <label><span data-en="Watching with">Компания</span>
+            <select name="company" id="company-filter"><option value="" data-en="Anyone">Любая</option></select>
+          </label>
+          <label><span data-en="I want to…">Хочется…</span>
+            <select name="effect" id="effect-filter"><option value="" data-en="Anything">Любой эффект</option></select>
+          </label>
+          <label><span data-en="Sort by">Порядок</span>
+            <select name="sort">
+              <option value="default" data-en="Default">По умолчанию</option>
+              <option value="title" data-en="Title">По названию</option>
+            </select>
+          </label>
+        </div>
+        <div class="filter-actions">
+          <p id="catalog-count" class="result-count" role="status" tabindex="-1"></p>
+          <button class="button secondary" type="reset" data-en="Reset filters">Сбросить фильтры</button>
+        </div>
+      </form>
+      <div id="catalog-grid" class="film-grid"></div>
+      <p id="catalog-empty" class="notice" hidden data-en="No movies found. Try changing your search or filters.">Подходящих фильмов нет. Попробуйте изменить поиск или фильтры.</p>
+      <div id="catalog-pagination" class="pagination" role="group" aria-label="Страницы каталога" data-en-aria-label="Catalog pages" hidden>
+        <button class="button secondary" id="catalog-prev" type="button" data-en="Previous">Назад</button>
+        <span id="catalog-page"></span>
+        <button class="button secondary" id="catalog-next" type="button" data-en="Next">Далее</button>
+      </div>
+    </section>
+
+    <section id="favorites" class="view collection" aria-labelledby="favorites-title" hidden>
+      <div class="section-heading">
+        <h1 id="favorites-title" tabindex="-1" data-en="Favorites">Избранное</h1>
+      </div>
+      <div id="favorites-empty" class="empty" hidden>
+        <p data-en="Use the bookmark button on a movie to save it here.">Здесь пока пусто. Нажмите на закладку у понравившегося фильма, чтобы сохранить его.</p>
+        <a class="button secondary" href="#catalog" data-en="Open catalog">Открыть каталог</a>
+      </div>
+      <div id="favorites-grid" class="film-grid"></div>
+    </section>
+  </main>
+
+  <dialog id="account-dialog" aria-labelledby="account-title">
+    <form method="dialog"><button type="submit" class="close" aria-label="Закрыть" data-en-aria-label="Close" autofocus>×</button></form>
+    <h2 id="account-title" data-en="Account">Аккаунт</h2>
+    <div class="account-modes" role="group" aria-label="Режим формы" data-en-aria-label="Form mode">
+      <button type="button" class="button secondary" data-account-mode="signin" aria-pressed="true" data-en="Sign in">Войти</button>
+      <button type="button" class="button secondary" data-account-mode="signup" aria-pressed="false" data-en="Sign up">Регистрация</button>
+    </div>
+    <form id="account-form" method="dialog" autocomplete="off">
+      <label data-signup-only hidden>
+        <span data-en="Name">Имя</span>
+        <input id="account-name" type="text" required disabled>
+      </label>
+      <label>
+        <span data-en="Email">Электронная почта</span>
+        <input id="account-email" type="email" required>
+      </label>
+      <label>
+        <span data-en="Password">Пароль</span>
+        <input id="account-password" type="password" required>
+      </label>
+      <label data-signup-only hidden>
+        <span data-en="Confirm password">Повторите пароль</span>
+        <input id="account-confirmation" type="password" required disabled>
+      </label>
+      <button class="button primary" type="submit" id="account-submit">Войти</button>
+    </form>
+    <p class="account-status" role="status"></p>
+  </dialog>
+
+  <dialog id="film-dialog" aria-labelledby="detail-title">
+    <form method="dialog"><button type="submit" class="close" aria-label="Закрыть" data-en-aria-label="Close" autofocus>×</button></form>
+    <p id="detail-meta" class="film-meta"></p>
+    <h2 id="detail-title"></h2>
+    <p id="detail-description" class="detail-description"></p>
+    <p id="detail-effects" class="detail-effects"></p>
+    <p id="detail-company" class="detail-description"></p>
+    <button type="button" id="detail-save" class="button secondary"></button>
+  </dialog>
+
+  <template id="film-template">
+    <article class="film">
+      <div class="film-art">
+        <button type="button" class="bookmark" aria-pressed="false"><span aria-hidden="true"></span></button>
+      </div>
+      <div class="film-content">
+        <p class="film-meta"></p>
+        <h3><button type="button" class="film-title"></button></h3>
+        <p class="film-genres"></p>
+        <p class="film-reason"></p>
+        <p class="match-heading" hidden></p>
+        <p class="film-match" hidden></p>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
