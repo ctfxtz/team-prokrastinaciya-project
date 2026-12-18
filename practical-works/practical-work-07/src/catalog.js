@@ -2399,7 +2399,7 @@ const catalog = [
     genres: ["drama"],
     moods: [],
     effects: [],
-    pace: "",
+    pace: "calm",
     catalogOnly: true,
     description: "Андеграундный фильм Светланы Басковой 1999 года. Для взрослой аудитории."
   }

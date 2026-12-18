@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1040" viewBox="0 0 1600 1040" role="img" aria-labelledby="title desc">
+  <title id="title">Карта навигации сервиса рекомендаций фильмов</title>
+  <desc id="desc">Старт ведёт к анкете. Анкета проверяет обязательные ответы. Ошибка оставляет пользователя в анкете. Успешная проверка ведёт к рекомендациям с фильмами или сообщением об отсутствии результатов. Из обоих состояний можно вернуться к сохранённым ответам.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#62568c" stroke-width="1.7"/></marker>
+    <style>text{font-family:Arial,sans-serif;fill:#202238}.small{font-size:18px;fill:#565c78}.label{font-size:19px;font-weight:bold;fill:#514577}.name{font-size:29px;font-weight:bold;fill:#f7f6ff}.body{font-size:19px;fill:#c4c6d8}.num{font-size:17px;fill:#ffbd99;font-weight:bold}.line{fill:none;stroke:#62568c;stroke-width:3;marker-end:url(#arrow)}</style>
+  </defs>
+  <rect width="1600" height="1040" fill="#eeedf5"/>
+  <text x="56" y="60" style="font-size:16px;font-weight:bold;fill:#63588e">ВВПД / ПРАКТИЧЕСКАЯ РАБОТА № 5</text>
+  <text x="56" y="120" style="font-size:44px;font-weight:bold">Карта навигации</text>
+  <text x="56" y="161" class="small">Три основных экрана, необязательные уточнения и два состояния с подсказками</text>
+
+  <rect x="56" y="230" width="300" height="235" rx="24" fill="#191c2d"/>
+  <text x="82" y="272" class="num">01</text><text x="82" y="319" class="name">Старт</text>
+  <text x="82" y="363" class="body">Назначение сервиса</text><text x="82" y="394" class="body">и начало подбора</text>
+
+  <rect x="603" y="230" width="350" height="235" rx="24" fill="#191c2d"/>
+  <text x="630" y="272" class="num">02</text><text x="630" y="319" class="name">Анкета</text>
+  <text x="630" y="363" class="body">Настроение и эффект *</text><text x="630" y="394" class="body">Жанры, время и компания</text><text x="630" y="425" class="body">по желанию</text>
+
+  <rect x="1210" y="230" width="334" height="235" rx="24" fill="#191c2d"/>
+  <text x="1237" y="272" class="num">03</text><text x="1237" y="319" class="name">Рекомендации</text>
+  <text x="1237" y="363" class="body">Карточки фильмов</text><text x="1237" y="394" class="body">или пустая подборка</text>
+
+  <path class="line" d="M 370 320 H 587"/>
+  <text x="478" y="290" class="label" text-anchor="middle">Подобрать фильм</text>
+  <path class="line" d="M 588 410 H 370"/>
+  <text x="479" y="445" class="small" text-anchor="middle">Назад</text>
+  <path class="line" d="M 970 320 H 1194"/>
+  <text x="1082" y="275" class="label" text-anchor="middle">Получить</text><text x="1082" y="299" class="label" text-anchor="middle">рекомендации</text>
+  <text x="1082" y="353" class="small" text-anchor="middle">Ответы заполнены</text>
+  <path class="line" d="M 1194 410 H 970"/>
+  <text x="1082" y="445" class="small" text-anchor="middle">Изменить ответы</text>
+
+  <path class="line" d="M 680 480 V 535"/>
+  <rect x="500" y="550" width="455" height="155" rx="18" fill="#e2ddec" stroke="#b8aecb"/>
+  <text x="525" y="587" class="label">Нет обязательного ответа</text>
+  <text x="525" y="625" class="small">Остаться в анкете. Показать подсказку</text>
+  <text x="525" y="655" class="small">«Выберите один вариант».</text>
+  <text x="525" y="684" class="small">Остальные ответы сохранены.</text>
+  <path class="line" d="M 970 625 H 1010 V 490 H 900 V 478"/>
+
+  <path class="line" d="M 1377 480 V 535"/>
+  <rect x="1105" y="550" width="439" height="155" rx="18" fill="#e2ddec" stroke="#b8aecb"/>
+  <text x="1130" y="587" class="label">Нет подходящих фильмов</text>
+  <text x="1130" y="625" class="small">Предложить изменить время или жанры.</text>
+  <text x="1130" y="655" class="small">«Изменить ответы» ведёт в анкету.</text>
+  <text x="1130" y="684" class="small">Ограничения сохраняются.</text>
+
+  <rect x="56" y="550" width="390" height="155" rx="18" fill="#e2ddec" stroke="#b8aecb"/>
+  <text x="81" y="587" class="label">Уточнить подбор</text>
+  <text x="81" y="625" class="small">Раскрыть время и компанию</text>
+  <text x="81" y="655" class="small">внутри анкеты без перехода.</text>
+  <text x="81" y="684" class="small">Сворачивание сохраняет значения.</text>
+
+  <rect x="56" y="772" width="1488" height="206" rx="20" fill="#ded9ec"/>
+  <text x="82" y="816" class="label">Возврат и сохранение ответов</text>
+  <text x="82" y="856" class="small">Из обоих состояний рекомендаций пользователь возвращается к заполненной анкете.</text>
+  <text x="82" y="888" class="small">Если выбраны время или компания, блок уточнений раскрывается для редактирования.</text>
+  <text x="82" y="920" class="small">Возврат на старт сохраняет ответы в текущем сеансе. После изменения ответов подбор можно повторить.</text>
+  <text x="82" y="952" class="small">* Два обязательных вопроса. Время и компания по умолчанию — «Неважно».</text>
+</svg>

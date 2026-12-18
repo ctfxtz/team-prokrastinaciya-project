@@ -1,5 +1,14 @@
 const catalog = [
   {
+    id: "terminator",
+    title: "Терминатор",
+    genres: ["scifi"],
+    moods: ["anxious"],
+    effects: ["relax"],
+    pace: "fast",
+    description: "Приключение человекоподобного робота между временами",
+  },
+  {
     id: "paddington",
     title: "Приключения Паддингтона 2",
     genres: ["comedy"],
@@ -2275,5 +2284,113 @@ const catalog = [
     effects: ["reflect"],
     pace: "moderate",
     description: "Несколько полицейских расследуют перестрелку и обнаруживают связи между делом, прессой и коллегами."
+  },
+  {
+    id: "wild-robot",
+    title: "Дикий робот",
+    genres: ["animation", "adventure", "scifi"],
+    moods: ["calm", "anxious"],
+    effects: ["reflect", "inspire"],
+    pace: "moderate",
+    description: "Робот Роз оказывается на острове и учится жить среди животных, заботясь об осиротевшем гусёнке."
+  },
+  {
+    id: "inside-out-2",
+    title: "Головоломка 2",
+    genres: ["animation", "comedy"],
+    moods: ["calm", "anxious"],
+    effects: ["laugh", "reflect"],
+    pace: "moderate",
+    description: "Райли взрослеет, и её привычным эмоциям приходится делиться управлением с Тревожностью и другими новичками."
+  },
+  {
+    id: "zootopia-2",
+    title: "Зверополис 2",
+    genres: ["animation", "mystery", "comedy"],
+    moods: ["energetic", "tired"],
+    effects: ["laugh", "energize"],
+    pace: "fast",
+    description: "Загадочная змея приводит Джуди и Ника в незнакомые районы города, где им приходится работать под прикрытием."
+  },
+  {
+    id: "moana-2",
+    title: "Моана 2",
+    genres: ["animation", "adventure"],
+    moods: ["energetic", "calm"],
+    effects: ["energize", "inspire"],
+    pace: "fast",
+    description: "Моана собирает команду, чтобы найти потерянный остров и восстановить связь между океанскими народами."
+  },
+  {
+    id: "elio",
+    title: "Элио",
+    genres: ["animation", "scifi", "adventure"],
+    moods: ["energetic", "anxious"],
+    effects: ["laugh", "inspire"],
+    pace: "fast",
+    description: "Юного любителя космоса принимают за представителя Земли, и ему приходится искать друзей среди инопланетян."
+  },
+  {
+    id: "wish",
+    title: "Заветное желание",
+    genres: ["animation", "adventure"],
+    moods: ["calm", "tired"],
+    effects: ["relax", "inspire"],
+    pace: "moderate",
+    description: "Аша узнаёт, как король распоряжается желаниями горожан, и вместе с упавшей звездой пытается это изменить."
+  },
+  {
+    id: "strange-world",
+    title: "Странный мир",
+    genres: ["animation", "adventure", "scifi"],
+    moods: ["energetic"],
+    effects: ["energize", "reflect"],
+    pace: "fast",
+    description: "Три поколения исследователей спускаются в подземный мир и по-разному представляют, чем должна закончиться экспедиция."
+  },
+  {
+    id: "lightyear",
+    title: "Базз Лайтер",
+    genres: ["scifi", "animation", "adventure"],
+    moods: ["energetic"],
+    effects: ["energize", "inspire"],
+    pace: "fast",
+    description: "Космический рейнджер пытается вернуть свой экипаж домой и выясняет, что даже лучший пилот нуждается в команде."
+  },
+  {
+    id: "paddington-peru",
+    title: "Приключения Паддингтона 3",
+    genres: ["adventure", "comedy"],
+    moods: ["calm", "tired"],
+    effects: ["relax", "laugh"],
+    pace: "moderate",
+    description: "Паддингтон и семья Браунов едут в Перу навестить тётю Люси, но вместо встречи их ждут поиски в джунглях."
+  },
+  {
+    id: "the-fall-guy",
+    title: "Каскадёры",
+    genres: ["adventure", "comedy", "mystery"],
+    moods: ["energetic", "tired"],
+    effects: ["energize", "laugh"],
+    pace: "fast",
+    description: "Каскадёр возвращается на съёмочную площадку и пытается разыскать пропавшую звезду фильма."
+  },
+  {
+    id: "fantastic-mr-fox",
+    title: "Бесподобный мистер Фокс",
+    genres: ["animation", "comedy", "adventure"],
+    moods: ["calm", "energetic"],
+    effects: ["laugh", "energize"],
+    pace: "moderate",
+    description: "Мистер Фокс снова принимается воровать у фермеров, и соседям приходится вместе искать выход из неприятностей."
+  },
+  {
+    id: "marcel-the-shell",
+    title: "Марсель, ракушка в ботинках",
+    genres: ["animation", "drama", "comedy"],
+    moods: ["calm", "anxious"],
+    effects: ["relax", "reflect"],
+    pace: "calm",
+    description: "Маленький Марсель знакомится с документалистом и с его помощью отправляется на поиски своей семьи."
   }
 ];
