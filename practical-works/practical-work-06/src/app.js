@@ -1,29 +1,4 @@
-const genres = {
-  comedy: "Комедия",
-  drama: "Драма",
-  scifi: "Фантастика",
-  adventure: "Приключения",
-  animation: "Анимация",
-  mystery: "Детектив"
-};
-const moods = {
-  tired: "Уставшее",
-  calm: "Спокойное",
-  energetic: "Бодрое",
-  anxious: "Тревожное"
-};
-const effects = {
-  relax: "Расслабиться",
-  laugh: "Посмеяться",
-  energize: "Взбодриться",
-  reflect: "Задуматься",
-  inspire: "Вдохновиться"
-};
-const paces = {
-  calm: "Неспешный",
-  moderate: "Умеренный",
-  fast: "Динамичный"
-};
+const refinements = document.querySelector("#refinements");
 
 const preferences = document.querySelector("#preferences");
 const picksGrid = document.querySelector("#picks-grid");
@@ -39,13 +14,16 @@ const catalogPageSize = 24;
 const dialog = document.querySelector("#film-dialog");
 const detailSave = document.querySelector("#detail-save");
 const cardTemplate = document.querySelector("#film-template");
-const collator = new Intl.Collator("ru");
 const storageKey = "kino-po-nastroeniyu-beta-favorites";
+const copy = messages.ru;
+const collator = new Intl.Collator("ru");
 const filmById = new Map(catalog.map(film => [film.id, film]));
 const saved = readFavorites();
 let activeFilm;
 let detailTrigger;
 let catalogPage = 1;
+let submittedRequest;
+let previousView = "home";
 
 function readFavorites() {
   try {
@@ -59,8 +37,12 @@ function readFavorites() {
 function updateBookmark(button, film) {
   const isSaved = saved.has(film.id);
   button.setAttribute("aria-pressed", String(isSaved));
-  button.setAttribute("aria-label", `Избранное — ${film.title}`);
-  button.title = isSaved ? "Удалить из избранного" : "Добавить в избранное";
+  button.setAttribute("aria-label", `${copy.bookmark} — ${film.title}`);
+  button.title = favoriteAction(isSaved);
+}
+
+function favoriteAction(isSaved) {
+  return isSaved ? copy.removeFavorite : copy.addFavorite;
 }
 
 function toggleFavorite(film) {
@@ -87,23 +69,23 @@ function toggleFavorite(film) {
 
 function updateDetailSave() {
   const isSaved = saved.has(activeFilm.id);
-  detailSave.textContent = isSaved ? "Удалить из избранного" : "Добавить в избранное";
+  detailSave.textContent = favoriteAction(isSaved);
 }
 
 function openDetails(film, trigger) {
   activeFilm = film;
   detailTrigger = trigger;
-  document.querySelector("#detail-title").textContent = film.title;
-  document.querySelector("#detail-meta").textContent = metadata(film);
-  document.querySelector("#detail-description").textContent = film.description;
-  document.querySelector("#detail-effects").textContent =
-    `Подойдёт, если хочется ${film.effects.map(effect => effects[effect].toLowerCase()).join(" или ")}.`;
+  const { title, description } = film;
+  const genres = film.genres.map(genre => copy.labels.genre[genre]).join(", ");
+  document.querySelector("#detail-title").textContent = title;
+  document.querySelector("#detail-meta").textContent = `${genres} · ${formatDuration(film.duration)}`;
+  document.querySelector("#detail-description").textContent = description;
+  document.querySelector("#detail-effects").textContent = copy.detailsEffect(
+    film.effects.map(effect => copy.labels.effect[effect].toLowerCase()));
+  document.querySelector("#detail-company").textContent = copy.detailsCompany(
+    film.companies.map(company => copy.companyInSentence[company]));
   updateDetailSave();
   dialog.showModal();
-}
-
-function metadata(film) {
-  return `${film.genres.map(genre => genres[genre]).join(", ")} · ${paces[film.pace]} темп`;
 }
 
 function makeCard({ film, matches }) {
@@ -112,7 +94,13 @@ function makeCard({ film, matches }) {
   const art = card.querySelector(".film-art");
   art.dataset.genre = film.genres[0];
   art.dataset.pace = film.pace;
-  card.querySelector(".film-meta").textContent = metadata(film);
+  card.querySelector(".film-meta").textContent = formatDuration(film.duration);
+  for (const genre of film.genres) {
+    const tag = document.createElement("span");
+    tag.dataset.genre = genre;
+    tag.textContent = copy.labels.genre[genre];
+    card.querySelector(".film-genres").append(tag);
+  }
   card.querySelector(".film-reason").textContent = film.description;
   const title = card.querySelector(".film-title");
   title.textContent = film.title;
@@ -121,6 +109,9 @@ function makeCard({ film, matches }) {
   updateBookmark(bookmark, film);
   bookmark.addEventListener("click", () => toggleFavorite(film));
   if (matches) {
+    const heading = card.querySelector(".match-heading");
+    heading.textContent = copy.why;
+    heading.hidden = false;
     const label = card.querySelector(".film-match");
     label.hidden = false;
     label.textContent = matches;
@@ -140,13 +131,14 @@ function renderFavorites() {
   renderFilms(favoritesGrid, [...saved].map(id => filmById.get(id)));
 }
 
-function choiceGroup({ label, name, choices, type = "radio", required = false, initial }) {
+function choiceGroup({ name, choices = Object.keys(copy.labels[name]), type = "radio", required = false, initial, help, helpAfterChoices = false }) {
   const fieldset = document.createElement("fieldset");
+  fieldset.id = `question-${name}`;
   const legend = document.createElement("legend");
-  legend.textContent = label;
+  legend.textContent = `${copy.questions[name]}${required ? " *" : ""}`;
   const list = document.createElement("div");
   list.className = "choices";
-  for (const [value, text] of Object.entries(choices)) {
+  for (const value of choices) {
     const option = document.createElement("label");
     option.className = "choice";
     const input = document.createElement("input");
@@ -154,22 +146,45 @@ function choiceGroup({ label, name, choices, type = "radio", required = false, i
     input.name = name;
     input.value = value;
     input.required = required;
+    if (required) input.setAttribute("aria-describedby", `error-${name}`);
     input.checked = value === initial;
-    option.append(input, text);
+    const label = document.createElement("span");
+    label.textContent = copy.labels[name][value];
+    option.append(input, label);
     list.append(option);
   }
   fieldset.append(legend, list);
+  if (help) {
+    const hint = document.createElement("p");
+    hint.id = `help-${name}`;
+    hint.className = "question-help";
+    hint.textContent = copy[help];
+    fieldset.setAttribute("aria-describedby", hint.id);
+    fieldset.insertBefore(hint, helpAfterChoices ? null : list);
+  }
+  if (required) {
+    const error = document.createElement("p");
+    error.id = `error-${name}`;
+    error.className = "field-error";
+    error.setAttribute("role", "alert");
+    error.textContent = copy.required;
+    error.hidden = true;
+    fieldset.append(error);
+  }
   return fieldset;
 }
 
-function fillSelect(select, values) {
-  for (const [key, name] of Object.entries(values)) {
-    select.append(new Option(name, key));
+function fillSelect(id, group) {
+  const select = document.querySelector(id);
+  for (const [value, label] of Object.entries(copy.labels[group])) {
+    select.append(new Option(label, value));
   }
 }
 
 function normalizeSearch(value) {
-  return value.toLocaleLowerCase("ru").replaceAll("ё", "е").replace(/[·.'’\-]/gu, "").trim();
+  return value.toLowerCase().replaceAll("ё", "е").normalize("NFD")
+    .replace(/(\p{Script=Latin})\p{Mark}+/gu, "$1").normalize("NFC")
+    .replace(/[·.'’\-]/gu, "").trim();
 }
 
 function renderCatalog() {
@@ -178,7 +193,7 @@ function renderCatalog() {
   const genre = data.get("genre");
   const pace = data.get("pace");
   const results = catalog.filter(film =>
-    normalizeSearch(film.title).includes(query) &&
+    (!query || normalizeSearch(film.title).includes(query) || normalizeSearch(catalogEnglish[film.id].title).includes(query)) &&
     (!genre || film.genres.includes(genre)) &&
     (!pace || film.pace === pace)
   );
@@ -190,11 +205,11 @@ function renderCatalog() {
   const start = (catalogPage - 1) * catalogPageSize;
   const end = Math.min(start + catalogPageSize, results.length);
   catalogCount.textContent = pages > 1
-    ? `Найдено: ${results.length} · Показаны ${start + 1}–${end}`
-    : `Найдено: ${results.length}`;
+    ? `${copy.count(results.length)} · ${copy.range(start + 1, end)}`
+    : copy.count(results.length);
   document.querySelector("#catalog-empty").hidden = results.length !== 0;
   catalogPagination.hidden = pages === 1;
-  catalogPageLabel.textContent = `${catalogPage} из ${pages}`;
+  catalogPageLabel.textContent = copy.page(catalogPage, pages);
   catalogPrev.disabled = catalogPage === 1;
   catalogNext.disabled = catalogPage === pages;
   renderFilms(catalogGrid, results.slice(start, end));
@@ -211,60 +226,76 @@ function changeCatalogPage(offset) {
   moveToHeading(catalogCount);
 }
 
-function rankFilm(film, { mood, effect, selectedGenres, pace }) {
-  const matches = [];
-  let score = 0;
-  if (film.effects.includes(effect)) {
-    score += 4;
-    matches.push(`поможет ${effects[effect].toLowerCase()}`);
+function readRequest() {
+  const data = new FormData(preferences);
+  return { mood: data.get("mood"), effect: data.get("effect"), selectedGenres: data.getAll("genre"),
+    maxDuration: Number(data.get("duration")), company: data.get("company") };
+}
+
+function updateRefinements() {
+  const { maxDuration, company } = readRequest();
+  const labels = [];
+  if (maxDuration) labels.push(copy.labels.duration[maxDuration]);
+  if (company) labels.push(copy.labels.company[company]);
+  document.querySelector("#refinement-count").textContent = labels.length ? ` · ${labels.length}` : "";
+  document.querySelector("#refinement-summary").textContent = labels.length
+    ? labels.join(" · ") : copy.refinements;
+}
+
+function validateQuestion(name) {
+  const fieldset = document.querySelector(`#question-${name}`);
+  const valid = Boolean(new FormData(preferences).get(name));
+  fieldset.classList.toggle("has-error", !valid);
+  document.querySelector(`#error-${name}`).hidden = valid;
+  for (const input of fieldset.querySelectorAll("input")) {
+    if (valid) input.removeAttribute("aria-invalid");
+    else input.setAttribute("aria-invalid", "true");
   }
-  if (film.moods.includes(mood)) {
-    score += 2;
-    matches.push("подходит к настроению");
-  }
-  const genreMatches = selectedGenres.filter(genre => film.genres.includes(genre));
-  if (genreMatches.length) {
-    score += genreMatches.length;
-    matches.push(genreMatches.map(genre => genres[genre].toLowerCase()).join(", "));
-  }
-  if (pace) matches.push(`${paces[pace].toLowerCase()} темп`);
-  return {
-    film,
-    score,
-    matches: matches.length ? `Почему в подборке: ${matches.join(" · ")}.` : "Дополнительный вариант из каталога."
-  };
+  return valid;
+}
+
+function explainMatch(result, request) {
+  const { film, effectMatch, moodMatch, genreMatches } = result;
+  const parts = [];
+  if (effectMatch) parts.push(copy.matchEffect(copy.labels.effect[request.effect].toLowerCase()));
+  if (moodMatch) parts.push(copy.matchMood(copy.labels.mood[request.mood].toLowerCase()));
+  if (genreMatches.length) parts.push(copy.matchGenres(
+    genreMatches.map(genre => copy.labels.genre[genre].toLowerCase()).join(", ")));
+  if (request.maxDuration) parts.push(copy.matchDuration(formatDuration(film.duration), request.maxDuration));
+  if (request.company) parts.push(copy.matchCompany(copy.companyInSentence[request.company]));
+  return parts.length ? `${parts.join(" · ")}.` : copy.fallback;
+}
+
+function renderPicks(request) {
+  const results = selectRecommendations(catalog, request);
+  const { mood, effect, genre, duration, company } = copy.labels;
+  const summary = [mood[request.mood], effect[request.effect], ...request.selectedGenres.map(value => genre[value])];
+  if (request.maxDuration) summary.push(duration[request.maxDuration]);
+  if (request.company) summary.push(company[request.company]);
+  document.querySelector("#picks-summary").replaceChildren(...summary.map(text => {
+    const tag = document.createElement("span");
+    tag.className = "answer-tag";
+    tag.textContent = text;
+    return tag;
+  }));
+  const note = document.querySelector("#picks-note");
+  note.hidden = !results.length || results.every(result => result.effectMatch && result.moodMatch);
+  note.textContent = copy.partialMatch;
+  document.querySelector("#picks-empty").hidden = results.length > 0;
+  document.querySelector("#picks-actions").hidden = results.length === 0;
+  picksGrid.replaceChildren(...results.map(result => makeCard({ film: result.film, matches: explainMatch(result, request) })));
 }
 
 function showPicks(event) {
   event.preventDefault();
-  const data = new FormData(preferences);
-  const mood = data.get("mood");
-  const effect = data.get("effect");
-  const pace = data.get("pace");
-  const selectedGenres = data.getAll("genre");
-  const results = catalog
-    .filter(film => (!pace || film.pace === pace) &&
-      (!selectedGenres.length || selectedGenres.some(genre => film.genres.includes(genre))))
-    .map(film => rankFilm(film, { mood, effect, pace, selectedGenres }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 4);
-
-  const summary = [moods[mood], effects[effect], ...selectedGenres.map(genre => genres[genre])];
-  if (pace) summary.push(`${paces[pace]} темп`);
-  document.querySelector("#picks-summary").textContent = summary.join(" · ");
-  const heading = document.querySelector("#picks-title");
-  const note = document.querySelector("#picks-note");
-  const effectCount = results.filter(({ film }) => film.effects.includes(effect)).length;
-  note.hidden = results.length > 0 && effectCount === results.length;
-  note.textContent = results.length
-    ? "Часть вариантов подобрана по остальным ответам. Совпадения указаны в карточках."
-    : "Для такой комбинации жанра и темпа пока нет фильмов. Попробуйте изменить один из параметров.";
-  if (results.length && effectCount === 0) {
-    note.textContent = "В этих фильмах нет выбранного эффекта. Подборка учитывает остальные ответы.";
+  const invalid = ["mood", "effect"].filter(name => !validateQuestion(name));
+  if (invalid.length) {
+    document.querySelector(`#question-${invalid[0]} input`).focus();
+    return;
   }
-  picksGrid.replaceChildren(...results.map(makeCard));
-  document.querySelector("#picks").hidden = false;
-  moveToHeading(heading);
+  submittedRequest = readRequest();
+  renderPicks(submittedRequest);
+  location.hash = "picks";
 }
 
 function moveToHeading(heading) {
@@ -274,7 +305,16 @@ function moveToHeading(heading) {
 
 function route(focus) {
   const views = [...document.querySelectorAll(".view")];
-  const selected = views.find(view => `#${view.id}` === location.hash) || views[0];
+  let selected = views.find(view => `#${view.id}` === location.hash) || views[0];
+  if (selected.id === "picks" && !submittedRequest) {
+    selected = document.querySelector("#quiz");
+    history.replaceState(history.state, "", "#quiz");
+  }
+  if (selected.id === "quiz" && previousView === "picks") {
+    const request = readRequest();
+    refinements.open = Boolean(request.maxDuration || request.company);
+  }
+  previousView = selected.id;
   for (const view of views) view.hidden = view !== selected;
   for (const link of document.querySelectorAll("[data-route]")) {
     if (link.dataset.route === (selected.dataset.tab || selected.id)) {
@@ -290,14 +330,17 @@ function route(focus) {
 }
 
 document.querySelector("#quiz-questions").append(
-  choiceGroup({ label: "Какое у вас настроение?", name: "mood", choices: moods, required: true }),
-  choiceGroup({ label: "Чего хочется от фильма?", name: "effect", choices: effects, required: true }),
-  choiceGroup({ label: "Жанры", name: "genre", choices: genres, type: "checkbox" }),
-  choiceGroup({ label: "Темп", name: "pace", choices: { "": "Любой", ...paces }, initial: "" })
+  choiceGroup({ name: "mood", required: true }),
+  choiceGroup({ name: "effect", choices: ["relax", "laugh", "energize", "reflect"], required: true }),
+  choiceGroup({ name: "genre", type: "checkbox", help: "genreHelp" })
 );
-fillSelect(document.querySelector("#genre-filter"), genres);
-fillSelect(document.querySelector("#pace-filter"), paces);
-renderFilms(document.querySelector("#featured-grid"), ["paddington", "walle", "mitty", "groundhog"].map(id => filmById.get(id)));
+document.querySelector("#extra-questions").append(
+  choiceGroup({ name: "duration", initial: "", help: "durationHelp", helpAfterChoices: true }),
+  choiceGroup({ name: "company", initial: "" })
+);
+fillSelect("#genre-filter", "genre");
+fillSelect("#pace-filter", "pace");
+updateRefinements();
 renderCatalog();
 renderFavorites();
 // A new load starts at the landing page. Hashes track navigation in this session.
@@ -310,6 +353,10 @@ route(false);
 
 window.addEventListener("hashchange", () => route(true));
 preferences.addEventListener("submit", showPicks);
+preferences.addEventListener("change", event => {
+  if (["mood", "effect"].includes(event.target.name)) validateQuestion(event.target.name);
+  updateRefinements();
+});
 filters.addEventListener("input", resetCatalogPage);
 filters.addEventListener("submit", event => event.preventDefault());
 filters.addEventListener("reset", () => setTimeout(resetCatalogPage));

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Практическая работа № 5 — макеты интерфейса</title>
+  <style>
+    :root { --paper:#eeedf5; --ink:#1d2036; --muted:#575c78; --panel:#191c2d; --field:#25293e; --line:#4b5271; --white:#f7f6ff; --sub:#c0c4d6; --accent:#ffbd99; --selected:#413244; --error:#ffb6b9; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#dddce8; color:var(--ink); font-family:Arial,sans-serif; }
+    .board { width:1600px; padding:48px 56px 52px; margin:0 auto 32px; background:var(--paper); }
+    .board.twin { width:1200px; }
+    .eyebrow { margin:0 0 12px; color:#63588e; font-size:16px; font-weight:700; letter-spacing:.6px; }
+    h1 { font-size:44px; margin:0 0 12px; letter-spacing:-1px; }
+    .intro { font-size:20px; color:var(--muted); line-height:1.45; margin:0 0 32px; max-width:1100px; }
+    .screens { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; align-items:stretch; }
+    .twin .screens { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .screen { display:flex; flex-direction:column; min-width:0; }
+    .label { font-size:20px; font-weight:700; margin:0 0 14px; }
+    .label span { color:#63588e; margin-right:12px; font-size:17px; }
+    .phone { background:var(--panel); color:var(--white); border-radius:30px; padding:28px; flex:1; min-height:1000px; display:flex; flex-direction:column; box-shadow:0 8px 0 #d9d7e5; }
+    .twin .phone { min-height:1040px; }
+    .back { color:var(--sub); margin:0 0 26px; font-size:18px; }
+    .phone h2 { font-size:32px; line-height:1.15; margin:0 0 12px; letter-spacing:-.4px; }
+    .sub { margin:0; color:var(--sub); font-size:17px; line-height:1.5; }
+    .form-head { margin-bottom:28px; }
+    .field { margin:0 0 25px; padding:0; border:0; min-width:0; }
+    .field legend { font-weight:700; font-size:20px; margin:0 0 13px; padding:0; }
+    .field .help { margin:-5px 0 12px; color:var(--sub); font-size:15px; line-height:1.45; }
+    .options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+    .options.genres { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+    .option { border:1px solid var(--line); background:var(--field); border-radius:10px; min-height:46px; display:flex; align-items:center; gap:7px; padding:10px; color:var(--sub); font-size:16px; line-height:1.25; }
+    .option input { flex:none; margin:0; width:15px; height:15px; accent-color:var(--accent); }
+    .option:has(input:checked) { color:#ffd3b9; border-color:var(--accent); background:var(--selected); font-weight:700; }
+    .genres .option { font-size:15px; padding:10px 7px; gap:5px; }
+    details { border:1px solid var(--line); border-radius:12px; margin-bottom:26px; }
+    summary { cursor:pointer; padding:17px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; list-style:none; }
+    summary::-webkit-details-marker { display:none; }
+    summary strong { font-size:18px; display:block; }
+    summary small { color:var(--sub); font-size:14px; display:block; margin-top:5px; }
+    summary .chevron { color:var(--accent); font-size:23px; }
+    details[open] summary { border-bottom:1px solid var(--line); }
+    details[open] .chevron { transform:rotate(180deg); }
+    .details-body { padding:20px 16px 0; }
+    .details-body .field { margin-bottom:20px; }
+    .details-body legend { font-size:18px; }
+    .details-body .option { font-size:15px; }
+    .bottom { margin-top:auto; padding-top:18px; }
+    button { font:700 19px Arial,sans-serif; border:0; border-radius:13px; min-height:58px; width:100%; padding:16px 12px; background:var(--accent); color:#31273b; }
+    button.secondary { background:var(--field); border:1px solid var(--line); color:var(--white); }
+    .footnote { text-align:center; font-size:14px; color:var(--sub); line-height:1.5; margin:13px 0 0; }
+    .brand { display:flex; align-items:center; gap:12px; font-size:18px; font-weight:700; margin:4px 0 45px; }
+    .brand-icon { display:grid; place-items:center; color:var(--panel); background:var(--accent); height:30px; width:30px; border-radius:6px; font-size:17px; }
+    .art { position:relative; height:240px; background:#2d2846; border-radius:22px; display:grid; place-items:center; margin-bottom:38px; overflow:hidden; }
+    .orb { position:absolute; width:190px; height:190px; border-radius:50%; background:#3c3057; box-shadow:0 0 0 24px #342b4c; }
+    .ticket { background:var(--accent); width:180px; height:100px; border-radius:18px; z-index:1; display:grid; place-items:center; color:#30233d; font-size:52px; transform:rotate(-8deg); }
+    .spark { position:absolute; color:var(--accent); font-size:28px; }
+    .spark.a { top:28px; left:28px; } .spark.b { right:30px; bottom:35px; }
+    .start h2 { font-size:40px; margin-bottom:28px; }
+    .start .sub { font-size:20px; line-height:1.6; }
+    .kicker { color:var(--accent); font-size:17px; font-weight:700; margin:7px 0 26px; }
+    .tags { display:flex; flex-wrap:wrap; gap:8px; margin:15px 0 26px; }
+    .tag { background:var(--selected); color:#ffd4bd; font-size:14px; font-weight:700; border-radius:9px; padding:9px 10px; }
+    .movie { border:1px solid var(--line); background:var(--field); border-radius:16px; padding:17px; margin-bottom:18px; }
+    .movie-head { display:flex; align-items:center; gap:14px; margin-bottom:15px; }
+    .poster { width:76px; height:104px; flex:none; border-radius:10px; position:relative; overflow:hidden; background:#485f61; }
+    .poster:before { content:''; position:absolute; width:48px; height:48px; background:#f6cb90; border-radius:50%; top:13px; left:24px; }
+    .poster:after { content:''; position:absolute; height:70px; width:90px; background:#8b9b81; transform:rotate(42deg); top:65px; left:-18px; }
+    .poster.house { background:#79535f; }
+    .poster.house:before { width:50px; height:46px; border-radius:3px; left:15px; top:44px; background:#ffbe99; }
+    .poster.house:after { width:46px; height:46px; top:15px; left:17px; background:#ba7985; transform:rotate(45deg); }
+    .movie h3 { font-size:23px; line-height:1.15; margin:0 0 10px; }
+    .meta { color:var(--accent); font-size:15px; line-height:1.5; margin:0; }
+    .why-label { font-size:14px; font-weight:700; color:#e4cee9; margin:0 0 6px; }
+    .why { color:var(--sub); font-size:16px; line-height:1.5; margin:0; }
+    .error-field { border:1px solid var(--error); border-radius:12px; padding:12px; margin-left:-12px; margin-right:-12px; }
+    .error-field legend { padding:0 6px; margin-bottom:9px; }
+    .error { color:var(--error); margin:12px 0 0; font-size:16px; font-weight:700; }
+    .empty { border:1px solid var(--line); background:var(--field); border-radius:18px; padding:32px 24px; margin-top:20px; }
+    .empty-icon { width:58px; height:58px; display:grid; place-items:center; color:var(--accent); font-size:36px; border:2px solid var(--accent); border-radius:50%; margin-bottom:24px; }
+    .empty h3 { font-size:27px; margin:0 0 18px; line-height:1.2; }
+    .empty .sub { font-size:18px; }
+    .board-note { color:var(--muted); font-size:17px; line-height:1.5; margin:28px 0 0; }
+    @media print { body { background:white; } .board { break-after:page; margin:0; } }
+  </style>
+</head>
+<body>
+  <section class="board" id="main-board">
+    <p class="eyebrow">ВВПД / ПРАКТИЧЕСКАЯ РАБОТА № 5</p>
+    <h1>Макеты интерфейса</h1>
+    <p class="intro">Быстрый подбор по настроению с уточнением времени и компании</p>
+    <div class="screens" id="main-screens"></div>
+    <p class="board-note">Пример: усталое настроение → расслабиться → комедии → до 90 минут → с семьёй. Фильмы условные.</p>
+  </section>
+  <section class="board twin" id="refinements-board">
+    <p class="eyebrow">ВВПД / ПРАКТИЧЕСКАЯ РАБОТА № 5</p>
+    <h1>Уточнение подбора</h1>
+    <p class="intro">Дополнительные вопросы можно пропустить. Основных вопросов по-прежнему два.</p>
+    <div class="screens" id="refinement-screens"></div>
+    <p class="board-note">Сворачивание блока сохраняет значения. По умолчанию время и компания — «Неважно».</p>
+  </section>
+  <section class="board twin" id="states-board">
+    <p class="eyebrow">ВВПД / ПРАКТИЧЕСКАЯ РАБОТА № 5</p>
+    <h1>Подсказки и пустая подборка</h1>
+    <p class="intro">Пользователь видит причину и следующий шаг. Уже выбранные ответы сохраняются.</p>
+    <div class="screens" id="state-screens"></div>
+    <p class="board-note">Это состояния анкеты и рекомендаций. Параметры подбора не изменяются автоматически.</p>
+  </section>
+  <script>
+    // Исходник эскизов. Это макеты экранов, а не реализация сервиса рекомендаций.
+    let groupId = 0;
+    function options(values, selected = [], multiple = false, extraClass = '') {
+      const name = `group-${++groupId}`;
+      return `<div class="options ${extraClass}">${values.map(v => `<label class="option"><input type="${multiple ? 'checkbox' : 'radio'}" name="${name}" ${selected.includes(v) ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div>`;
+    }
+    function field(title, values, selected, { help = '', multiple = false, error = false } = {}) {
+      return `<fieldset class="field ${error ? 'error-field' : ''}"><legend>${title}</legend>${help ? `<p class="help">${help}</p>` : ''}${options(values, selected, multiple, multiple ? 'genres' : '')}${error ? '<p class="error">! Выберите один вариант</p>' : ''}</fieldset>`;
+    }
+    function refinements(open, selected) {
+      return `<details ${open ? 'open' : ''}><summary><span><strong>Уточнить подбор${selected ? ' · 2' : ''}</strong><small>${selected ? 'До 90 минут · с семьёй' : 'Время и компания · необязательно'}</small></span><span class="chevron">⌄</span></summary><div class="details-body">${field('Сколько времени есть на фильм?', ['До 90 минут', 'До 2 часов', 'Неважно'], [selected ? 'До 90 минут' : 'Неважно'])}${field('С кем будете смотреть?', ['Один', 'С друзьями', 'С семьёй', 'Неважно'], [selected ? 'С семьёй' : 'Неважно'])}</div></details>`;
+    }
+    function form({ open = false, extraSelected = true, error = false, blank = false } = {}) {
+      return `<div class="phone"><p class="back">← Назад</p><header class="form-head"><h2>Подбор фильма</h2><p class="sub">* Обязательные вопросы</p></header>${field('Какое у вас настроение? *', ['Усталое', 'Спокойное', 'Бодрое', 'Тревожное'], error || blank ? [] : ['Усталое'], {error})}${field('Чего хочется от фильма? *', ['Расслабиться', 'Посмеяться', 'Взбодриться', 'Задуматься'], blank ? [] : ['Расслабиться'])}${field('Какие жанры вам нравятся?', ['Комедия', 'Драма', 'Фантастика'], blank ? [] : ['Комедия'], {help:'Можно выбрать несколько или пропустить', multiple:true})}${refinements(open, extraSelected)}<div class="bottom"><button type="button">Получить рекомендации →</button></div></div>`;
+    }
+    const start = `<div class="phone start"><div class="brand"><span class="brand-icon">▶</span>Кино по настроению</div><div class="art" aria-hidden="true"><div class="orb"></div><span class="spark a">+</span><span class="spark b">+</span><div class="ticket">▶</div></div><h2>Фильм под ваше настроение</h2><p class="sub">Расскажите, как вы себя чувствуете и чего ждёте от просмотра.</p><div class="bottom"><button type="button">Подобрать фильм →</button><p class="footnote">Два обязательных вопроса.<br>Время и компанию можно уточнить по желанию.</p></div></div>`;
+    function tags() { return '<div class="tags"><span class="tag">Усталое</span><span class="tag">Расслабиться</span><span class="tag">Комедия</span><span class="tag">До 90 минут</span><span class="tag">С семьёй</span></div>'; }
+    function movie(title, genre, duration, explanation, house = false) {
+      const ending = duration % 10;
+      const minutes = duration % 100 >= 11 && duration % 100 <= 14 ? 'минут' : ending === 1 ? 'минута' : ending >= 2 && ending <= 4 ? 'минуты' : 'минут';
+      return `<article class="movie"><div class="movie-head"><div class="poster ${house ? 'house' : ''}" aria-hidden="true"></div><div><h3>${title}</h3><p class="meta">${genre}<br>${duration} ${minutes}</p></div></div><p class="why-label">Почему подходит</p><p class="why">${explanation}</p></article>`;
+    }
+    function results(empty = false) {
+      const body = empty ? '<div class="empty"><div class="empty-icon">?</div><h3>Подходящих фильмов пока нет</h3><p class="sub">Попробуйте увеличить время просмотра или убрать ограничение по жанру.</p><p class="sub" style="margin-top:20px">Ваши ответы сохранятся — можно изменить только нужный параметр.</p></div>' : movie('Приключения на каникулах', 'Семейная комедия', 88, 'Лёгкая история для отдыха после утомительного дня. Подходит для просмотра с семьёй и укладывается в 90 минут.') + movie('Дом вверх дном', 'Комедия', 82, 'Добрый юмор, чтобы расслабиться вместе с семьёй. Длительность — меньше выбранных 90 минут.', true);
+      return `<div class="phone"><p class="kicker">Ваша подборка</p><h2>Рекомендации</h2><p class="sub">По вашим ответам</p>${tags()}${body}<div class="bottom"><button type="button" class="secondary">Изменить ответы</button></div></div>`;
+    }
+    function screen(n, title, content) { return `<section class="screen"><p class="label"><span>${n}</span>${title}</p>${content}</section>`; }
+    document.getElementById('main-screens').innerHTML = screen('01','Старт',start) + screen('02','Анкета',form()) + screen('03','Рекомендации',results());
+    document.getElementById('refinement-screens').innerHTML = screen('А','Первое открытие',form({blank:true, extraSelected:false})) + screen('Б','Уточнения заполнены',form({open:true}));
+    document.getElementById('state-screens').innerHTML = screen('А','Пропущен обязательный ответ',form({error:true})) + screen('Б','Нет подходящих фильмов',results(true));
+  </script>
+</body>
+</html>

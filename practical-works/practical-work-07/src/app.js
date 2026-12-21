@@ -1,6 +1,7 @@
 const refinements = document.querySelector("#refinements");
 
 const preferences = document.querySelector("#preferences");
+const featuredGrid = document.querySelector("#featured-grid");
 const picksGrid = document.querySelector("#picks-grid");
 const catalogGrid = document.querySelector("#catalog-grid");
 const favoritesGrid = document.querySelector("#favorites-grid");
@@ -21,6 +22,7 @@ const navigation = document.querySelector(".header-nav");
 const navigationLinks = navigation.querySelectorAll("[data-route]");
 const localizedNodes = [];
 const filmById = new Map(catalog.map(film => [film.id, film]));
+const featuredFilms = ["paddington", "walle", "mitty", "groundhog"].map(id => filmById.get(id));
 const saved = readFavorites();
 let language;
 let copy;
@@ -54,6 +56,7 @@ function setLanguage(value) {
   languageButton.title = copy.switchLanguage;
   localizedNodes.forEach(update => update());
   updateRefinements();
+  renderFilms(featuredGrid, featuredFilms);
   renderCatalog();
   renderFavorites();
   if (submittedRequest) renderPicks(submittedRequest);
