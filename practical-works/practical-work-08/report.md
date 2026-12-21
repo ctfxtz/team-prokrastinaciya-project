@@ -21,7 +21,8 @@
 
 ## Ссылка на итоговую презентацию
 
-<https://github.com/ctfxtz/team-prokrastinaciya-project/tree/main/practical-works/practical-work-08>
+- [Материалы презентации в репозитории](https://github.com/ctfxtz/team-prokrastinaciya-project/tree/main/practical-works/practical-work-08)
+- [Презентация на Google Диске](https://docs.google.com/presentation/d/1resJ3_Gnl8y_SbsWIeZ2W6iRkQHJL7mS/edit?usp=sharing&ouid=107070230361840425532&rtpof=true&sd=true)
 
 ## Итоговое описание ролей и вклада участников
 
@@ -39,7 +40,7 @@
 
 Ссылка на репозиторий: <https://github.com/ctfxtz/team-prokrastinaciya-project>
 
-![Скриншот финальной структуры репозитория](assets/repository-structure.png)
+![Скриншот финальной структуры репозитория](assets/Структура.png)
 
 ## Краткая самооценка: что удалось, что можно улучшить
 
